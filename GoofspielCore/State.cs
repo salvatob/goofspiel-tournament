@@ -1,4 +1,5 @@
-﻿using System.Diagnostics;
+﻿using System.Collections;
+using System.Diagnostics;
 using System.Numerics;
 
 namespace GoofspielCore;
@@ -14,9 +15,14 @@ public readonly record struct State {
         Deck = deck;
     }
     
+    public bool IsTerminal =>  Deck.IsEmpty;
+    
+    
     public override int GetHashCode() => HashCode.Combine(HandA, HandB, Deck);
     
-    public readonly record struct CardSet {
+    
+    
+    public readonly record struct CardSet : IEnumerable<Card>{
         private readonly ushort _cards;
 
         public CardSet(ushort cards) => _cards = cards;
@@ -39,35 +45,43 @@ public readonly record struct State {
         }
 
 
-        public bool IsTerminal => _cards == 0;
+        public bool IsEmpty => _cards == 0;
 
         public int Count => BitOperations.PopCount((uint)_cards);
 
-        public byte LowestCard => IsTerminal ? (byte)0 : (byte)BitOperations.TrailingZeroCount((uint)_cards);
+        public byte LowestCard => IsEmpty ? (byte)0 : (byte)BitOperations.TrailingZeroCount((uint)_cards);
 
-        public byte HighestCard => IsTerminal ? (byte)0 : (byte)(31 - BitOperations.LeadingZeroCount((uint)_cards));
+        public byte HighestCard => IsEmpty ? (byte)0 : (byte)(31 - BitOperations.LeadingZeroCount((uint)_cards));
 
-        // public Enumerator GetEnumerator() => new(_cards);
+        public IEnumerator GetEnumerator() => new Enumerator(_cards);
+        IEnumerator<Card> IEnumerable<Card>.GetEnumerator() => new Enumerator(_cards);
         
         // TODO check this enumerator
-        public struct Enumerator {
+        public struct Enumerator : IEnumerator<Card> {
             private ushort _remaining;
             internal Enumerator(ushort cards) {
                 _remaining = cards;
-                Current = 0;
+                Current = default;
             }
 
-            public byte Current { get; private set; }
+            public Card Current { get; private set; }
+            object IEnumerator.Current => Current;
 
             public bool MoveNext() {
                 if (_remaining == 0) {
                     return false;
                 }
 
-                Current = (byte)BitOperations.TrailingZeroCount((uint)_remaining);
+                Current = new Card((byte)BitOperations.TrailingZeroCount((uint)_remaining));
                 _remaining &= (ushort)(_remaining - 1);
                 return true;
             }
+
+            public void Reset() {
+                throw new NotImplementedException();
+            }
+            
+            public void Dispose() {}
         }
     }
 }
