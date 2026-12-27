@@ -1,39 +1,73 @@
-﻿namespace GoofspielCore;
+﻿using System.Diagnostics;
+using System.Numerics;
 
-public struct State {
-    public CardSet HandA { get; set; }
-    public CardSet HandB { get; set; }
-    public CardSet Deck { get; set; }
-    public int Score { get; set; }
+namespace GoofspielCore;
 
-
-    public void PlayMove(SimultaneousMove move) {
-        HandA.RemoveCard(move.CardA.Card);
-        HandB.RemoveCard(move.CardB.Card);
-    } 
+public readonly record struct State {
+    public readonly CardSet HandA;
+    public readonly CardSet HandB;
+    public readonly CardSet Deck;
     
-    public struct CardSet {
-        public short Cards { get; set; }
+    public State(CardSet handA, CardSet handB, CardSet deck) {
+        HandA = handA;
+        HandB = handB;
+        Deck = deck;
+    }
+    
+    public override int GetHashCode() => HashCode.Combine(HandA, HandB, Deck);
+    
+    public readonly record struct CardSet {
+        private readonly ushort _cards;
 
-        public void AddCard(byte val) {
-            Cards |= (short) (1 << (val - 1));
+        public CardSet(ushort cards) => _cards = cards;
+
+        public CardSet Add(Card card) {
+            // TODO probably remove thses checks
+            Debug.Assert(card <= 15, "CardSet supports values from 0 through 15.");
+            return new CardSet((ushort)(_cards | (1 << card.Value)));
         }
         
-        public bool HasCard(byte val) {
-            return (Cards & (1 << (val - 1))) != 0;
+        public CardSet Remove(Card card) {
+            Debug.Assert(card <= 15, "CardSet supports values from 0 through 15.");
+            return new CardSet((ushort)(_cards & (ushort)~(1 << card.Value)));
         }
 
-        public void RemoveCard(byte val) {
-            Cards ^= (short) (1 << (val - 1));
+
+        public bool Contains(Card card) {
+            Debug.Assert(card <= 15, "CardSet supports values from 0 through 15.");
+            return (_cards & (1 << card.Value)) != 0;
+        }
+
+
+        public bool IsTerminal => _cards == 0;
+
+        public int Count => BitOperations.PopCount((uint)_cards);
+
+        public byte LowestCard => IsTerminal ? (byte)0 : (byte)BitOperations.TrailingZeroCount((uint)_cards);
+
+        public byte HighestCard => IsTerminal ? (byte)0 : (byte)(31 - BitOperations.LeadingZeroCount((uint)_cards));
+
+        // public Enumerator GetEnumerator() => new(_cards);
+        
+        // TODO check this enumerator
+        public struct Enumerator {
+            private ushort _remaining;
+            internal Enumerator(ushort cards) {
+                _remaining = cards;
+                Current = 0;
+            }
+
+            public byte Current { get; private set; }
+
+            public bool MoveNext() {
+                if (_remaining == 0) {
+                    return false;
+                }
+
+                Current = (byte)BitOperations.TrailingZeroCount((uint)_remaining);
+                _remaining &= (ushort)(_remaining - 1);
+                return true;
+            }
         }
     }
-}
-
-public record struct SideMove {
-    public byte Card;
-}
-
-public record struct SimultaneousMove {
-    public SideMove CardA;
-    public SideMove CardB;
 }
