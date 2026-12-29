@@ -5,9 +5,9 @@ using System.Numerics;
 namespace GoofspielCore;
 
 public readonly record struct State {
-    public readonly CardSet HandA;
-    public readonly CardSet HandB;
-    public readonly CardSet Deck;
+    public readonly CardSet HandA { get; init; }
+    public readonly CardSet HandB { get; init; }
+    public readonly CardSet Deck { get; init; }
 
     public State(CardSet handA, CardSet handB, CardSet deck) {
         HandA = handA;
