@@ -8,31 +8,44 @@ public readonly record struct State {
     public readonly CardSet HandA;
     public readonly CardSet HandB;
     public readonly CardSet Deck;
-    
+
     public State(CardSet handA, CardSet handB, CardSet deck) {
         HandA = handA;
         HandB = handB;
         Deck = deck;
     }
-    
-    public bool IsTerminal =>  Deck.IsEmpty;
-    
-    
+
+    public static State Full(int cardCount) {
+        var fullSet = new CardSet(cardCount);
+        return new State(fullSet,fullSet,fullSet);
+    }
+
+
+    public bool IsTerminal => Deck.IsEmpty;
+
+
     public override int GetHashCode() => HashCode.Combine(HandA, HandB, Deck);
-    
-    
-    
-    public readonly record struct CardSet : IEnumerable<Card>{
+
+    public State RemoveAfterPlaying(SimultaneousMove move) {
+        return new State(
+            HandA.Remove(move.CardA),
+            HandB.Remove(move.CardB),
+            Deck
+        );
+    }
+
+    public readonly record struct CardSet : IEnumerable<Card> {
         private readonly ushort _cards;
 
-        public CardSet(ushort cards) => _cards = cards;
+        public CardSet(ushort cardMask) => _cards = cardMask;
+        public CardSet(int cardCount) => _cards = (ushort)((ushort)(1 << cardCount) - 1);
 
         public CardSet Add(Card card) {
             // TODO probably remove thses checks
             Debug.Assert(card <= 15, "CardSet supports values from 0 through 15.");
             return new CardSet((ushort)(_cards | (1 << card.Value)));
         }
-        
+
         public CardSet Remove(Card card) {
             Debug.Assert(card <= 15, "CardSet supports values from 0 through 15.");
             return new CardSet((ushort)(_cards & (ushort)~(1 << card.Value)));
@@ -53,12 +66,13 @@ public readonly record struct State {
 
         public byte HighestCard => IsEmpty ? (byte)0 : (byte)(31 - BitOperations.LeadingZeroCount((uint)_cards));
 
-        public IEnumerator GetEnumerator() => new Enumerator(_cards);
-        IEnumerator<Card> IEnumerable<Card>.GetEnumerator() => new Enumerator(_cards);
-        
-        // TODO check this enumerator
+        public Enumerator GetEnumerator() => new Enumerator(_cards);
+        IEnumerator<Card> IEnumerable<Card>.GetEnumerator() => GetEnumerator();
+        IEnumerator IEnumerable.GetEnumerator() => GetEnumerator();
+
         public struct Enumerator : IEnumerator<Card> {
             private ushort _remaining;
+
             internal Enumerator(ushort cards) {
                 _remaining = cards;
                 Current = default;
@@ -77,11 +91,9 @@ public readonly record struct State {
                 return true;
             }
 
-            public void Reset() {
-                throw new NotImplementedException();
-            }
-            
-            public void Dispose() {}
+            public void Reset() { }
+
+            public void Dispose() { }
         }
     }
 }
