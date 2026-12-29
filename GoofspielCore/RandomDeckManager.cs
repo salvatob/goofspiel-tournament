@@ -19,7 +19,7 @@ public class RandomDeckManager  : IDeckManager{
         }
         
         // TODO test this
-        var selectedIndex = _random.Next(state.Deck.Count-1) + 1;
+        var selectedIndex = _random.Next(state.Deck.Count);
         
         Card prizeCard = state.Deck.ElementAt(selectedIndex);
         

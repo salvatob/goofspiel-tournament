@@ -42,19 +42,19 @@ public readonly record struct State {
 
         public CardSet Add(Card card) {
             // TODO probably remove thses checks
-            Debug.Assert(card <= 15, "CardSet supports values from 0 through 15.");
-            return new CardSet((ushort)(_cards | (1 << card.Value)));
+            Debug.Assert(card >= 1 && card <= 16, "CardSet supports values from 1 through 16.");
+            return new CardSet((ushort)(_cards | (1 << (card.Value - 1))));
         }
 
         public CardSet Remove(Card card) {
-            Debug.Assert(card <= 15, "CardSet supports values from 0 through 15.");
-            return new CardSet((ushort)(_cards & (ushort)~(1 << card.Value)));
+            Debug.Assert(card >= 1 && card <= 16, "CardSet supports values from 1 through 16.");
+            return new CardSet((ushort)(_cards & (ushort)~(1 << (card.Value - 1))));
         }
 
 
         public bool Contains(Card card) {
-            Debug.Assert(card <= 15, "CardSet supports values from 0 through 15.");
-            return (_cards & (1 << card.Value)) != 0;
+            Debug.Assert(card >= 1 && card <= 16, "CardSet supports values from 1 through 16.");
+            return (_cards & (1 << (card.Value - 1))) != 0;
         }
 
 
@@ -62,9 +62,9 @@ public readonly record struct State {
 
         public int Count => BitOperations.PopCount((uint)_cards);
 
-        public byte LowestCard => IsEmpty ? (byte)0 : (byte)BitOperations.TrailingZeroCount((uint)_cards);
+        public byte LowestCard => IsEmpty ? (byte)0 : (byte)(BitOperations.TrailingZeroCount((uint)_cards) + 1);
 
-        public byte HighestCard => IsEmpty ? (byte)0 : (byte)(31 - BitOperations.LeadingZeroCount((uint)_cards));
+        public byte HighestCard => IsEmpty ? (byte)0 : (byte)(32 - BitOperations.LeadingZeroCount((uint)_cards));
 
         public Enumerator GetEnumerator() => new Enumerator(_cards);
         IEnumerator<Card> IEnumerable<Card>.GetEnumerator() => GetEnumerator();
@@ -86,7 +86,7 @@ public readonly record struct State {
                     return false;
                 }
 
-                Current = new Card((byte)BitOperations.TrailingZeroCount((uint)_remaining));
+                Current = new Card((byte)(BitOperations.TrailingZeroCount((uint)_remaining) + 1));
                 _remaining &= (ushort)(_remaining - 1);
                 return true;
             }

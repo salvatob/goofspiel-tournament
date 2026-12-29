@@ -18,7 +18,7 @@ public sealed class GameManager {
     }
 
     public async ValueTask<int> PlayAsync(CancellationToken ct) {
-        while (_state.IsTerminal) {
+        while (!_state.IsTerminal) {
             var prize = _deckManager.DrawNextPrize(ref _state);
             
             // TODO looks kinda weird might need to test and fix
@@ -30,6 +30,6 @@ public sealed class GameManager {
             _scoreDiff += _bidResolver.Resolve(ref _state, move, prize.Value);
         }
 
-        return 0;
+        return _scoreDiff;
     }
 }
