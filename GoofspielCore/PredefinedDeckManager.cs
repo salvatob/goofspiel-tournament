@@ -13,11 +13,11 @@ public class PredefinedDeckManager : IDeckManager {
     public Card DrawNextPrize(ref State state) {
         if (_drawnPrizes >= _deck.Count) throw new InvalidOperationException("The deck has no more cards to draw.");
         
-        var prize = _deck[_drawnPrizes++];
+        var prize = _deck[_drawnPrizes];
         
         if (!state.Deck.Contains(prize)) throw new InvalidOperationException("The state deck does not contain the predefined prize card.");
-        
-        
+
+        _drawnPrizes++;
         state = state with {Deck = state.Deck.Remove(prize)};
         return prize;
     }
