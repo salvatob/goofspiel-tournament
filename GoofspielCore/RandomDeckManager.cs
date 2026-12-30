@@ -27,4 +27,12 @@ public class RandomDeckManager  : IDeckManager{
         
         return prizeCard;        
     }
+
+    public void UndrawCard(Card card, ref State state) {
+        if (state.Deck.Contains(card)) {
+            throw new InvalidOperationException("State deck already contains the card to be undrawn.");
+        }
+
+        state = state with {Deck = state.Deck.Add(card)};
+    }
 }
