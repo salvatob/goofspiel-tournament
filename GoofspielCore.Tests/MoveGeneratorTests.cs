@@ -66,19 +66,30 @@ public sealed class MoveGeneratorTests {
         );
         var original = state;
 
-        Assert.Equal(18, MoveGenerator.Perft(state, 1));
-        Assert.Equal(72, MoveGenerator.Perft(state, 2));
+        Assert.Equal(6, MoveGenerator.Perft(state, 1));
+        Assert.Equal(12, MoveGenerator.Perft(state, 2));
         Assert.Equal(0, MoveGenerator.Perft(state, 3));
         Assert.Equal(original, state);
+    }
+
+    [Fact]
+    public void PerftCountsTwoCardLeavesAndHandlesDepthBoundaries() {
+        var state = State.Full(2);
+
+        Assert.Equal(1, MoveGenerator.Perft(state, 0));
+        Assert.Equal(4, MoveGenerator.Perft(state, 1));
+        Assert.Equal(4, MoveGenerator.Perft(state, 2));
+        Assert.Equal(0, MoveGenerator.Perft(state, 3));
+        Assert.Throws<ArgumentOutOfRangeException>(() => MoveGenerator.Perft(state, -1));
     }
 
     [Fact]
     public void PerftTraversesThreeRounds() {
         var state = State.Full(3);
 
-        Assert.Equal(27, MoveGenerator.Perft(state, 1));
-        Assert.Equal(216, MoveGenerator.Perft(state, 2));
-        Assert.Equal(216, MoveGenerator.Perft(state, 3));
+        Assert.Equal(9, MoveGenerator.Perft(state, 1));
+        Assert.Equal(36, MoveGenerator.Perft(state, 2));
+        Assert.Equal(36, MoveGenerator.Perft(state, 3));
     }
     
 }
