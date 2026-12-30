@@ -12,7 +12,7 @@ public struct MoveGenerator {
         return moves;
     }
 
-    public long Perft(State s, int depth) {
+    public static long Perft(State s, int depth) {
         if (depth < 0) {
             throw new ArgumentOutOfRangeException(nameof(depth));
         }
@@ -25,11 +25,20 @@ public struct MoveGenerator {
             return 0;
         }
 
-        long nodes = 1;
-        for (var round = 0; round < depth; round++) {
-            nodes = checked(nodes * (s.HandA.Count - round));
-            nodes = checked(nodes * (s.HandB.Count - round));
-            nodes = checked(nodes * (s.Deck.Count - round));
+        return CountNodes(new MoveGenerator(), s, depth);
+    }
+
+    private static long CountNodes(MoveGenerator moveGenerator, State state, int depth) {
+        if (depth == 0) {
+            return 1;
+        }
+
+        long nodes = 0;
+        var prize = state.Deck.HighestCard;
+        var stateAfterPrize = state with { Deck = state.Deck.Remove(prize) };
+
+        foreach (var move in moveGenerator.GenerateMoves(stateAfterPrize, prize)) {
+            nodes = checked(nodes + CountNodes(moveGenerator, stateAfterPrize.RemoveAfterPlaying(move), depth - 1));
         }
 
         return nodes;
