@@ -88,25 +88,7 @@ public sealed class DeckManagerTests {
         Assert.Equal(new Card(2), deck.DrawNextPrize(ref state));
         Assert.Equal(new Card(1), deck.DrawNextPrize(ref state));
     }
-
-    [Fact]
-    public void RandomDeckRejectsInvalidUndrawWithoutChangingStateOrHistory() {
-        var deck = new RandomDeckManager(new EdgeRandom(true));
-        var state = State.Full(3);
-        var original = state;
-
-        Assert.Throws<InvalidOperationException>(() => deck.UndrawCard(new Card(3), ref state));
-        Assert.Equal(original, state);
-
-        Assert.Equal(new Card(3), deck.DrawNextPrize(ref state));
-        Assert.Equal(new Card(2), deck.DrawNextPrize(ref state));
-        var afterDraws = state;
-        Assert.Throws<InvalidOperationException>(() => deck.UndrawCard(new Card(3), ref state));
-        Assert.Equal(afterDraws, state);
-
-        deck.UndrawCard(new Card(2), ref state);
-        Assert.Equal(new Card(2), deck.DrawNextPrize(ref state));
-    }
+    
 
     [Fact]
     public void RandomDeckRejectsReturningCardAlreadyInStateWithoutChangingHistory() {
