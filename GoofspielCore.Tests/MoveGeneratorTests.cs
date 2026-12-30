@@ -59,12 +59,11 @@ public sealed class MoveGeneratorTests {
     [Fact]
     public void PerftCountsFullGameTreePathsAtEachDepth() {
         var state = State.Full(2);
-        var generator = new MoveGenerator();
 
-        Assert.Equal(1, generator.Perft(state, 0));
-        Assert.Equal(8, generator.Perft(state, 1));
-        Assert.Equal(8, generator.Perft(state, 2));
-        Assert.Equal(0, generator.Perft(state, 3));
+        Assert.Equal(1, MoveGenerator.Perft(state, 0));
+        Assert.Equal(8, MoveGenerator.Perft(state, 1));
+        Assert.Equal(8, MoveGenerator.Perft(state, 2));
+        Assert.Equal(0, MoveGenerator.Perft(state, 3));
     }
 
     [Fact]
@@ -75,19 +74,25 @@ public sealed class MoveGeneratorTests {
             default(State.CardSet).Add(1).Add(2).Add(3)
         );
         var original = state;
-        var generator = new MoveGenerator();
 
-        Assert.Equal(18, generator.Perft(state, 1));
-        Assert.Equal(72, generator.Perft(state, 2));
-        Assert.Equal(0, generator.Perft(state, 3));
+        Assert.Equal(18, MoveGenerator.Perft(state, 1));
+        Assert.Equal(72, MoveGenerator.Perft(state, 2));
+        Assert.Equal(0, MoveGenerator.Perft(state, 3));
         Assert.Equal(original, state);
     }
 
     [Fact]
-    public void PerftRejectsNegativeDepthAndReportsOverflow() {
-        var generator = new MoveGenerator();
+    public void PerftTraversesThreeRounds() {
+        var state = State.Full(3);
 
-        Assert.Throws<ArgumentOutOfRangeException>(() => generator.Perft(State.Full(2), -1));
-        Assert.Throws<OverflowException>(() => generator.Perft(State.Full(16), 6));
+        Assert.Equal(27, MoveGenerator.Perft(state, 1));
+        Assert.Equal(216, MoveGenerator.Perft(state, 2));
+        Assert.Equal(216, MoveGenerator.Perft(state, 3));
+    }
+
+    [Fact]
+    public void PerftRejectsNegativeDepthAndReportsOverflow() {
+        Assert.Throws<ArgumentOutOfRangeException>(() => MoveGenerator.Perft(State.Full(2), -1));
+        Assert.Throws<OverflowException>(() => MoveGenerator.Perft(State.Full(16), 6));
     }
 }
