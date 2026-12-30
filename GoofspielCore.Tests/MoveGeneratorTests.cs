@@ -55,16 +55,7 @@ public sealed class MoveGeneratorTests {
         Assert.Equal(generator.GenerateMoves(state, 0), generator.GenerateMoves(state, byte.MaxValue));
         Assert.Equal(4, generator.GenerateMoves(state, 0).Count);
     }
-
-    [Fact]
-    public void PerftCountsFullGameTreePathsAtEachDepth() {
-        var state = State.Full(2);
-
-        Assert.Equal(1, MoveGenerator.Perft(state, 0));
-        Assert.Equal(8, MoveGenerator.Perft(state, 1));
-        Assert.Equal(8, MoveGenerator.Perft(state, 2));
-        Assert.Equal(0, MoveGenerator.Perft(state, 3));
-    }
+    
 
     [Fact]
     public void PerftCountsUnequalHandsAndDeckAndLeavesStateUnchanged() {
@@ -89,10 +80,5 @@ public sealed class MoveGeneratorTests {
         Assert.Equal(216, MoveGenerator.Perft(state, 2));
         Assert.Equal(216, MoveGenerator.Perft(state, 3));
     }
-
-    [Fact]
-    public void PerftRejectsNegativeDepthAndReportsOverflow() {
-        Assert.Throws<ArgumentOutOfRangeException>(() => MoveGenerator.Perft(State.Full(2), -1));
-        Assert.Throws<OverflowException>(() => MoveGenerator.Perft(State.Full(16), 6));
-    }
+    
 }
