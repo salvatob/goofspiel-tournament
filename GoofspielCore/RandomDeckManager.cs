@@ -3,7 +3,7 @@ using System.Numerics;
 
 namespace GoofspielCore;
 
-public class RandomDeckManager  : IDeckManager{
+public struct RandomDeckManager  : IDeckManager{
     private readonly Random _random;
 
     public RandomDeckManager(int seed = 69) : this(new Random(seed)){ }

@@ -1,6 +1,6 @@
 ﻿namespace GoofspielCore;
 
-public class BidResolver {
+public struct BidResolver {
     /// <summary>
     /// Determines which player won the current pot and mutates the state accordingly.
     /// </summary>

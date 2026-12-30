@@ -1,6 +1,6 @@
 ﻿namespace GoofspielCore;
 
-public class PredefinedDeckManager : IDeckManager {
+public struct PredefinedDeckManager : IDeckManager {
     // could use a queue, but it is better to keep the cards for backtracking moves
     private readonly List<Card> _deck;
     private int _drawnPrizes = 0;
